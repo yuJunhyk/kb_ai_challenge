@@ -1,0 +1,26 @@
+[
+  {"text": "저는 원래 모멘텀 전략을 씁니다", "is_planned": true, "label": "planned", "confidence": 0.95},
+  {"text": "분할매수 3차분이에요 계획대로 하는 중", "is_planned": true, "label": "planned", "confidence": 0.95},
+  {"text": "목표가 도달하면 사려고 미리 정해놨었어요", "is_planned": true, "label": "planned", "confidence": 0.92},
+  {"text": "월말 리밸런싱 기준에 따라 비중 맞추는 중입니다", "is_planned": true, "label": "planned", "confidence": 0.93},
+
+  {"text": "지금 안 사면 놓칠 것 같아서요", "is_planned": false, "label": "chasing", "confidence": 0.93},
+  {"text": "이미 많이 올랐는데 더 갈거같아서", "is_planned": false, "label": "chasing", "confidence": 0.88},
+  {"text": "막차라도 타야죠", "is_planned": false, "label": "chasing", "confidence": 0.9},
+  {"text": "급등하는거 보니까 못참겠어요", "is_planned": false, "label": "chasing", "confidence": 0.92},
+
+  {"text": "물타기 해서 평단 낮추려구요", "is_planned": false, "label": "loss_averse", "confidence": 0.93},
+  {"text": "여기서 팔면 손실 확정이라 더 담습니다", "is_planned": false, "label": "loss_averse", "confidence": 0.91},
+  {"text": "본전만 오면 바로 뺄게요", "is_planned": false, "label": "loss_averse", "confidence": 0.89},
+  {"text": "너무 많이 빠져서 이제 오를 차례 같은데요", "is_planned": false, "label": "loss_averse", "confidence": 0.85},
+
+  {"text": "카톡방에서 다들 산다고 해서요", "is_planned": false, "label": "herding", "confidence": 0.94},
+  {"text": "유튜브에서 추천하던데요", "is_planned": false, "label": "herding", "confidence": 0.92},
+  {"text": "주변에서 다 이거 샀대요", "is_planned": false, "label": "herding", "confidence": 0.9},
+  {"text": "리딩방 시그널 떴어요", "is_planned": false, "label": "herding", "confidence": 0.93},
+
+  {"text": "그냥요", "is_planned": false, "label": "no_basis", "confidence": 0.9},
+  {"text": "느낌이 좋아서", "is_planned": false, "label": "no_basis", "confidence": 0.88},
+  {"text": "몰라요 그냥 사고싶어요", "is_planned": false, "label": "no_basis", "confidence": 0.91},
+  {"text": "특별한 이유는 없어요", "is_planned": false, "label": "no_basis", "confidence": 0.92}
+]

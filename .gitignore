@@ -1,7 +1,38 @@
-.DS_Store
+# ---- 시크릿 / 자격증명 (절대 커밋 금지) ----
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+client_secret*.json
+service-account*.json
+*token*.txt
+.netrc
+
+# ---- 파이썬 ----
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
-venv/
+*.pyo
+*.pyd
 .venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# ---- 캐시 / 데이터 산출물 ----
+cache/
+data/principles.json
+
+# ---- OS / 에디터 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---- 발표자료 빌드 산출물 (원본은 scripts/build_deck.py) ----
+docs/deck/
+docs/_*.png

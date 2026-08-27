@@ -1,0 +1,27 @@
+[
+  {"text": "5일 동안 30% 넘게 오른 종목은 안 산다",
+   "out": {"signal": "ret_n_days", "label": "5영업일간 30% 이상 오른 종목은 사지 않는다", "window_days": 5, "threshold_pct": 30}},
+  {"text": "고점에서 따라 사지 말자",
+   "out": {"signal": "ret_n_days", "label": "급등한 종목은 뒤따라 사지 않는다"}},
+
+  {"text": "15% 이상 빠졌으면 추매 금지",
+   "out": {"signal": "unrealized_pnl", "label": "15% 이상 손실 중인 종목에 추가 매수하지 않는다", "threshold_pct": -15}},
+  {"text": "물린 종목에 평단 낮추려고 더 담지 않기",
+   "out": {"signal": "unrealized_pnl", "label": "손실 중인 종목에 추가 매수하지 않는다"}},
+
+  {"text": "한 번에 다 사지 말고 나눠서 사기",
+   "out": {"signal": "order_style", "label": "시장가 전량 주문을 쓰지 않는다"}},
+
+  {"text": "한 종목에 몰빵하지 않는다",
+   "out": {"signal": "position_weight", "label": "한 종목 비중을 20%를 넘기지 않는다", "threshold_pct": 20}},
+  {"text": "포트폴리오에서 한 개 종목이 25% 넘지 않게",
+   "out": {"signal": "position_weight", "label": "한 종목 비중을 25%를 넘기지 않는다", "threshold_pct": 25}},
+
+  {"text": "하루에 5번 넘게 사고팔지 않기",
+   "out": {"signal": "trade_count_today", "label": "하루 5회 이상 매매하지 않는다", "threshold_count": 5}},
+
+  {"text": "실적 발표 당일에는 매수하지 않는다",
+   "out": {"signal": "none", "label": "실적 발표 당일에는 매수하지 않는다"}},
+  {"text": "배당주만 산다",
+   "out": {"signal": "none", "label": "배당주만 매수한다"}}
+]

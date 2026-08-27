@@ -1,0 +1,495 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   「(KB) Dot.」 스타일시트  (디자인 문서: docs/design-system.md)
+
+   토큰의 개념적 단일 출처는 core/theme.py다. 이 :root 블록은 그 미러이며,
+   값을 바꿀 때 두 곳을 함께 고친다. 원칙 아이덴티티 색만은 미러가 아니라
+   서버가 API로 실어 보내므로, 여기에 적지 않는다.
+
+   레이어: 종이(웜 그레이) 위에 흰 카드, '멈춰 세우는' 정보만 잉크 카드.
+   KB Yellow는 잉크 위에서만 크게(판정 숫자·게이지·타이머),
+   흰 바탕에서는 선·칩·활성 탭으로만 쓴다.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: url("/static/fonts/PretendardVariable.woff2") format("woff2-variations");
+}
+
+:root {
+  /* 뉴트럴 (core/theme.py 미러) */
+  --ink: #15120D;
+  --body: #433D35;
+  --mute: #6B6459;
+  --faint: #7A7267;
+  --line: #E6E1D7;
+  --hair: #F0ECE4;
+  --paper: #F4F1EA;
+  --card: #FFFFFF;
+  --shelf: #F0EBE2;
+
+  /* 잉크 카드 위 텍스트 램프 */
+  --ink-text: #FFFFFF;
+  --ink-soft: rgba(255, 255, 255, 0.72);
+  --ink-dim: rgba(255, 255, 255, 0.52);
+  --ink-line: rgba(255, 255, 255, 0.14);
+
+  /* 브랜드·상태 */
+  --kb: #FFCC00;
+  --kb-deep: #8A6D00;
+  --stop: #B58200;
+  --calm: #2F9E6E;
+  --up: #C0392B;      /* 한국 관례: 이익 빨강 */
+  --down: #2F6FBF;    /* 손실 파랑 */
+
+  /* 형태 */
+  --r-card: 20px;
+  --r-hero: 24px;
+  --r-chip: 12px;
+  --shadow-card: 0 1px 2px rgba(21, 18, 13, 0.04), 0 6px 20px rgba(21, 18, 13, 0.05);
+  --shadow-hero: 0 2px 4px rgba(21, 18, 13, 0.10), 0 14px 36px rgba(21, 18, 13, 0.16);
+
+  --shell: 30rem;     /* 본문 폭 — 폰 화면 */
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--body);
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+  font-size: 17px;                 /* 모바일 팔 길이 시청 거리 기준 */
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  padding: 4.4rem 0 6.8rem;        /* 앱바·탭바 자리 */
+}
+
+.shell { max-width: var(--shell); margin: 0 auto; padding: 0 1.15rem; }
+
+button { font: inherit; cursor: pointer; }
+
+/* 모션 — '눌렸다' 피드백까지만. 160ms를 넘기지 않는다. */
+button, .chip, .seg button, .switch i, .card { transition: background-color .16s ease,
+  border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .12s ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* 포커스 링 — 잉크 + KB Yellow 두 겹. 어떤 배경에서도 보인다. */
+:focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--kb) !important;
+  border-radius: 6px;
+}
+
+/* ── 상단 브랜드 바 ─────────────────────────────────────── */
+.appbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.appbar-in { display: flex; align-items: center; gap: 0.6rem;
+             padding-top: 0.85rem; padding-bottom: 0.8rem; }
+.wordmark { display: flex; align-items: center; font-size: 1.5rem; font-weight: 800;
+            letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+/* 노란 점 = 문장 끝의 마침표(멈춤). 로고의 의미 단위다. */
+.wordmark .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--kb);
+                 align-self: flex-end; margin: 0 0 2px 3px; }
+.wordmark .by { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.02em;
+                color: var(--ink); background: var(--kb); border-radius: 7px;
+                padding: 0.24rem 0.46rem; margin-left: 0.6rem; align-self: center; }
+.apptag { margin-left: auto; font-size: 0.8rem; font-weight: 500; color: var(--mute); }
+
+/* ── 하단 탭바 ──────────────────────────────────────────── */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: color-mix(in srgb, var(--card) 93%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-in { display: flex; gap: 0.45rem; padding-top: 0.5rem; padding-bottom: 0.55rem; }
+.tab {
+  flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 0.22rem;
+  min-height: 54px; padding: 0.45rem 0.3rem; border: 0; border-radius: var(--r-chip);
+  background: transparent; color: var(--mute);
+}
+.tab svg { width: 23px; height: 23px; }
+.tab span { font-size: 0.74rem; font-weight: 600; letter-spacing: -0.01em; }
+.tab.on { background: var(--kb); color: var(--ink); }
+.tab.on span { font-weight: 800; }
+.tab:active { transform: scale(0.96); }
+
+/* ── 화면 제목 ──────────────────────────────────────────── */
+.pagehead { margin: 1.3rem 0 1.15rem; }
+.pagehead .t { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.045em;
+               color: var(--ink); line-height: 1.15; margin: 0; }
+.pagehead .d { color: var(--mute); font-size: 0.93rem; margin: 0.4rem 0 0; }
+
+/* ── 카드 (정보 덩어리) ─────────────────────────────────── */
+.card { background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--r-card); box-shadow: var(--shadow-card);
+        padding: 1.15rem 1.15rem 1.2rem; margin: 0 0 0.9rem; }
+.card-title { display: flex; align-items: baseline; gap: 0.55rem;
+              font-size: 1.1rem; font-weight: 800; color: var(--ink);
+              letter-spacing: -0.02em; margin: 0 0 0.9rem; }
+.card-title .sub { font-weight: 500; color: var(--mute); font-size: 0.8rem; }
+
+/* ── 잉크 히어로 (판정·요약) — 화면당 하나 ───────────────── */
+.hero { background: var(--ink); color: var(--ink-text);
+        border-radius: var(--r-hero); box-shadow: var(--shadow-hero);
+        padding: 1.5rem 1.4rem 1.4rem; margin: 0 0 1rem; }
+.hero .h-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em;
+                 margin: 0 0 1.2rem; line-height: 1.35; display: flex;
+                 align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.hero .h-count { font-size: 0.78rem; font-weight: 800; color: var(--ink);
+                 background: var(--kb); border-radius: 999px; padding: 0.16rem 0.62rem; }
+.hero .said { font-size: 0.97rem; font-weight: 600; color: var(--ink-soft);
+              margin: 0 0 0.15rem; line-height: 1.5; }
+.hero .figure { font-size: 4.3rem; font-weight: 800; letter-spacing: -0.05em;
+                color: var(--kb); line-height: 1.0; margin: 0.15rem 0 0.4rem;
+                font-variant-numeric: tabular-nums; }
+.hero .figure.txt { font-size: 1.7rem; letter-spacing: -0.03em; line-height: 1.25; }
+.hero .note { font-size: 0.8rem; color: var(--ink-dim); margin: 0;
+              font-variant-numeric: tabular-nums; line-height: 1.55; }
+.hero .sep { height: 1px; background: var(--ink-line); margin: 1.2rem 0; }
+
+/* 준수 — 같은 컴포넌트가 흰 카드로 조용해진 상태 */
+.hero.ok { background: var(--card); color: var(--body);
+           border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+.hero.ok .h-title { color: var(--ink); }
+.hero.ok .h-title::before { content: ""; width: 10px; height: 10px;
+           border-radius: 50%; background: var(--calm); flex: none; }
+.hero.ok .said { color: var(--body); }
+.hero.ok .figure { font-size: 1.3rem; color: var(--ink); letter-spacing: -0.02em; }
+.hero.ok .figure.txt { font-size: 1.12rem; }
+.hero.ok .note { color: var(--mute); }
+.hero.ok .sep { background: var(--hair); }
+
+/* 원칙 아이덴티티 점 — 세 화면에서 같은 색으로 반복 */
+.pdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+        margin-right: 0.5rem; flex: none; }
+
+/* ── 버튼 ───────────────────────────────────────────────
+   위반 화면 3버튼은 무게로 구분: 잉크 면 > 외곽선 > 고스트.
+   셋 다 KB Yellow를 쓰지 않고, 그래도 매수는 절대 비활성화하지 않는다. */
+.btnrow { display: flex; gap: 0.55rem; margin: 0 0 0.9rem; }
+.btnrow .btn { flex: 1 1 0; }
+.btn { min-height: 52px; padding: 0.6rem 1.1rem; border-radius: 14px;
+       font-size: 0.95rem; font-weight: 600; letter-spacing: -0.02em;
+       border: 1.5px solid var(--line); background: var(--card); color: var(--body); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--ink); border-color: var(--ink);
+               color: var(--ink-text); font-weight: 700; }
+.btn.primary:hover { background: var(--body); border-color: var(--body); }
+.btn.ghost { background: transparent; border-color: var(--hair); color: var(--mute);
+             font-weight: 500; }
+.btn.ghost:hover { border-color: var(--line); }
+.btn.wide { width: 100%; }
+
+/* ── 주문 입력 위젯 ─────────────────────────────────────── */
+.field { margin: 0 0 1rem; }
+.field:last-child { margin-bottom: 0; }
+.field > label { display: block; font-size: 0.85rem; font-weight: 700;
+                 color: var(--body); margin: 0 0 0.45rem; }
+
+/* 종목 셀렉트 — 네이티브 select를 셸프 필로 조판 */
+.select { position: relative; }
+.select select {
+  width: 100%; appearance: none; -webkit-appearance: none;
+  background: var(--shelf); border: 1.5px solid transparent;
+  border-radius: 14px; padding: 0.85rem 2.6rem 0.85rem 1rem;
+  font: inherit; font-weight: 700; color: var(--ink); letter-spacing: -0.02em;
+}
+.select::after { content: ""; position: absolute; right: 1rem; top: 50%;
+  width: 9px; height: 9px; border-right: 2.5px solid var(--mute);
+  border-bottom: 2.5px solid var(--mute);
+  transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.select select:focus { border-color: var(--ink); }
+
+/* 지정가/시장가 세그먼트 */
+.seg { display: flex; gap: 0.4rem; background: var(--shelf);
+       border-radius: 14px; padding: 0.3rem; }
+.seg button { flex: 1 1 0; min-height: 44px; border: 0; border-radius: 11px;
+              background: transparent; color: var(--mute); font-weight: 600;
+              font-size: 0.93rem; }
+.seg button.on { background: var(--card); color: var(--ink); font-weight: 800;
+                 box-shadow: 0 1px 3px rgba(21, 18, 13, 0.12); }
+
+/* 금액 칩 */
+.chips { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.15rem;
+         scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 44px; padding: 0.45rem 0.95rem; border-radius: 999px;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--body);
+        font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.on { background: var(--ink); border-color: var(--ink); color: var(--ink-text);
+           font-weight: 700; }
+
+/* 토글 스위치 */
+.switchrow { display: flex; align-items: center; justify-content: space-between;
+             gap: 0.8rem; min-height: 44px; }
+.switchrow .lbl { font-size: 0.95rem; font-weight: 600; color: var(--body); }
+.switch { position: relative; width: 52px; height: 32px; border: 0; padding: 0;
+          border-radius: 999px; background: var(--line); flex: none; }
+.switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px;
+            border-radius: 50%; background: var(--card);
+            box-shadow: 0 1px 3px rgba(21, 18, 13, 0.25); }
+.switch[aria-checked="true"] { background: var(--ink); }
+.switch[aria-checked="true"] i { left: 23px; }
+
+/* 주문 정보 한 줄 */
+.facts { font-size: 0.88rem; color: var(--mute); border-top: 1px solid var(--hair);
+         padding-top: 0.75rem; margin: 1rem 0 0; font-variant-numeric: tabular-nums;
+         line-height: 1.6; }
+.facts b { color: var(--ink); font-weight: 700; }
+.facts .sep-dot { color: var(--line); margin: 0 0.45rem; }
+
+/* ── 알림 배너 ──────────────────────────────────────────── */
+.banner { border-radius: 14px; padding: 0.85rem 1rem; font-size: 0.9rem;
+          line-height: 1.5; margin: 0 0 0.9rem; }
+.banner.good { background: #EEF7F2; color: #1E6B4A; }
+.banner.info { background: var(--shelf); color: var(--body); }
+/* 요청이 거절된 이유(중복 등). 잘못한 일이 아니므로 경고색은 쓰지 않는다. */
+.banner.warn { background: #FBF3E4; color: #7A5A15; }
+
+/* ── 반론 폼 ────────────────────────────────────────────── */
+.rebuttal textarea { width: 100%; min-height: 104px; resize: vertical;
+  background: var(--shelf); border: 1.5px solid transparent; border-radius: 14px;
+  padding: 0.85rem 1rem; font: inherit; color: var(--ink); line-height: 1.55; }
+.rebuttal textarea:focus { border-color: var(--ink); }
+.rebuttal .btn { margin-top: 0.7rem; }
+
+/* ── 섹션 ───────────────────────────────────────────────── */
+.section { display: flex; align-items: baseline; gap: 0.55rem;
+           font-size: 1.1rem; font-weight: 800; color: var(--ink);
+           letter-spacing: -0.02em; margin: 1.6rem 0 0.8rem; }
+.section .sub { font-weight: 500; color: var(--mute); font-size: 0.8rem; }
+
+/* ── 차트 ───────────────────────────────────────────────── */
+.legend { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem;
+          color: var(--mute); margin: 0 0 0.5rem; }
+.legend .sw { width: 14px; height: 9px; border-radius: 2px; flex: none;
+              background: var(--kb); opacity: 0.55; border: 1px solid var(--kb); }
+.chart svg { display: block; width: 100%; height: auto; }
+.caption { font-size: 0.8rem; color: var(--mute); margin: 0.6rem 0 0; line-height: 1.55; }
+
+/* ── 보유 종목 표 — 모바일 관례대로 표 자체를 가로 스크롤 ── */
+details.fold { background: var(--card); border: 1px solid var(--line);
+               border-radius: var(--r-card); box-shadow: var(--shadow-card);
+               margin: 0 0 0.9rem; }
+details.fold summary { list-style: none; cursor: pointer; padding: 1rem 1.15rem;
+  font-weight: 700; color: var(--ink); font-size: 0.97rem; display: flex;
+  align-items: center; justify-content: space-between; min-height: 52px; }
+details.fold summary::-webkit-details-marker { display: none; }
+details.fold summary::after { content: ""; width: 9px; height: 9px;
+  border-right: 2.5px solid var(--mute); border-bottom: 2.5px solid var(--mute);
+  transform: rotate(45deg); transition: transform .16s ease; }
+details.fold[open] summary::after { transform: rotate(-135deg); }
+details.fold .fold-body { padding: 0 1.15rem 1.15rem; }
+
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.htable { width: 100%; border-collapse: collapse; font-size: 0.88rem;
+          font-variant-numeric: tabular-nums; }
+.htable th { text-align: left; font-weight: 600; color: var(--mute);
+             font-size: 0.78rem; padding: 0 0.55rem 0.5rem 0;
+             border-bottom: 1px solid var(--line); white-space: nowrap; }
+.htable th:not(:first-child), .htable td.num { text-align: right; }
+.htable td { padding: 0.6rem 0.55rem 0.6rem 0; color: var(--body);
+             border-bottom: 1px solid var(--hair); white-space: nowrap; }
+.htable tr:last-child td { border-bottom: 0; }
+.htable td:first-child { font-weight: 600; color: var(--ink); }
+.htable tr.here td { background: var(--paper); }
+.htable tr.here td:first-child::before { content: ""; display: inline-block;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--kb);
+  border: 1px solid var(--kb-deep); margin-right: 0.4rem; vertical-align: 0.08em; }
+.htable td.up { color: var(--up); font-weight: 700; }
+.htable td.down { color: var(--down); font-weight: 700; }
+
+/* 손익 다이버징 막대 */
+.dv { position: relative; display: block; height: 8px; min-width: 64px;
+      background: var(--hair); border-radius: 4px; }
+.dv .mid { position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px;
+           background: var(--line); }
+.dv .fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.dv .fill.up { background: var(--up); }
+.dv .fill.down { background: var(--down); }
+
+/* ── 상기용 자유 원칙 ───────────────────────────────────── */
+.recall { border-left: 3px solid var(--line); padding: 0.1rem 0 0.1rem 0.8rem;
+          color: var(--mute); font-size: 0.9rem; margin: 0.9rem 0 0; }
+
+/* ── 온보딩: 원칙 행 + 설정 ─────────────────────────────── */
+.prin { background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--r-card); box-shadow: var(--shadow-card);
+        border-top: 4px solid var(--pc, var(--line));
+        padding: 1rem 1.15rem; margin: 0 0 0.8rem; }
+.prin.off { border-top-color: var(--line); }
+.prin-head { display: flex; align-items: center; gap: 0.8rem; min-height: 36px; }
+.prin-head .lbl { flex: 1; font-size: 1.02rem; font-weight: 700; color: var(--ink);
+                  letter-spacing: -0.02em; display: flex; align-items: center;
+                  line-height: 1.4; }
+.prin.off .prin-head .lbl { color: var(--mute); font-weight: 500; }
+.prin-body { border-top: 1px solid var(--hair); margin-top: 0.9rem; padding-top: 1rem; }
+.prin-note { font-size: 0.88rem; color: var(--mute); margin: 0; }
+
+/* 슬라이더 */
+.slider { margin: 0 0 1.1rem; }
+.slider:last-child { margin-bottom: 0; }
+.slider .top { display: flex; justify-content: space-between; align-items: baseline;
+               gap: 0.8rem; margin: 0 0 0.4rem; }
+.slider .top label { font-size: 0.88rem; font-weight: 600; color: var(--body); }
+.slider .top output { font-size: 1.05rem; font-weight: 800; color: var(--ink);
+                      font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%;
+  height: 32px; background: transparent; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px;
+  background: linear-gradient(to right, var(--pc, var(--ink)) var(--fill, 50%),
+                              var(--shelf) var(--fill, 50%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
+  height: 26px; border-radius: 50%; background: var(--card);
+  border: 3px solid var(--pc, var(--ink)); margin-top: -8px;
+  box-shadow: 0 1px 3px rgba(21, 18, 13, 0.25); }
+input[type="range"]::-moz-range-track { height: 10px; border-radius: 5px;
+  background: var(--shelf); }
+input[type="range"]::-moz-range-progress { height: 10px; border-radius: 5px;
+  background: var(--pc, var(--ink)); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%;
+  background: var(--card); border: 3px solid var(--pc, var(--ink)); }
+
+/* 자가수정 배너 */
+.sc { border-top-width: 4px; }
+.sc .hist { display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem;
+            color: var(--mute); margin: 0 0 0.55rem; }
+.sc .hist b { color: var(--ink); font-weight: 700; }
+.sc .dots { display: inline-flex; gap: 0.35rem; }
+.sc .d { width: 12px; height: 12px; border-radius: 50%;
+         border: 2px solid var(--line); background: transparent; }
+.sc .d.on { border-color: transparent; background: var(--pc); }
+.sc .msg { font-size: 0.97rem; color: var(--body); margin: 0 0 0.9rem; }
+.sc .msg b { color: var(--ink); }
+
+/* 원칙 추가 (GenUI) */
+.addcard input[type="text"] { width: 100%; background: var(--shelf);
+  border: 1.5px solid transparent; border-radius: 14px; padding: 0.85rem 1rem;
+  font: inherit; color: var(--ink); }
+.addcard input[type="text"]:focus { border-color: var(--ink); }
+.addcard .btn:disabled { opacity: 0.65; cursor: default; }
+.preset-title { font-size: 0.85rem; font-weight: 700; color: var(--body);
+                margin: 1rem 0 0.5rem; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; }
+.chip.preset { display: inline-flex; align-items: center; font-weight: 600;
+               white-space: nowrap; }
+.chip.preset .pdot { width: 8px; height: 8px; margin-right: 0.4rem; }
+.banner .dim { color: var(--mute); font-weight: 500; font-size: 0.82rem; }
+
+/* 원칙 삭제 — 2단계 확인 */
+.prin-head .del { width: 36px; height: 36px; flex: none; border: 0;
+  border-radius: 10px; background: transparent; color: var(--faint);
+  display: flex; align-items: center; justify-content: center; padding: 0; }
+.prin-head .del svg { width: 15px; height: 15px; }
+.prin-head .del:hover { background: var(--hair); color: var(--body); }
+.btn.danger { border-color: var(--up); color: var(--up); font-weight: 700; }
+.btn.danger:hover { background: #FBEEEC; }
+
+/* 커스텀 원칙의 판정 연결 표시 */
+.prin-note.tie { margin: 0 0 0.9rem; }
+.prin-body .prin-note.tie:last-child { margin-bottom: 0; }
+
+/* 문장 속 숫자와 실제 기준이 어긋날 때만 나오는 줄. 원칙 색 척추를 물려받아
+   "이 원칙의 현재 상태"임을 밝히되, 경고색은 쓰지 않는다 — 틀린 게 아니라
+   문장과 다를 뿐이다. */
+.prin-note.applied { margin: 1rem 0 0; padding-left: 0.7rem;
+  border-left: 3px solid var(--pc, var(--line)); color: var(--body);
+  font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 저장 전 확인 — "이렇게 이해했습니다"
+   해석 결과를 되읽어주는 자리다. 조건 문장이 주인공이므로 카드 제목급으로
+   키우고, 슬라이더·버튼은 화면의 기존 부품을 그대로 쓴다. */
+.draft { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+.draft-lead { font-size: 0.85rem; font-weight: 700; color: var(--mute);
+              margin: 0 0 0.5rem; }
+.draft-cond { font-size: 1.06rem; font-weight: 800; color: var(--ink);
+              line-height: 1.5; letter-spacing: -0.02em; margin: 0 0 1.2rem;
+              padding-left: 0.8rem; border-left: 3px solid var(--kb); }
+.draft .slider .top label { color: var(--mute); font-weight: 600; }
+.draft .btnrow .btn { flex: 1; }
+/* 같은 원칙이 이미 있을 때 — 이 경우 [맞습니다] 버튼 자체가 나오지 않는다. */
+.draft-dup { font-size: 0.9rem; color: #7A5A15; background: #FBF3E4;
+             border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0 0 1.1rem; }
+
+/* 방금 만들어진 원칙 카드 — 시선을 데려간다 */
+@keyframes flash {
+  0% { box-shadow: 0 0 0 4px var(--kb); }
+  100% { box-shadow: var(--shadow-card); }
+}
+.prin.flash { animation: flash 1.6s ease-out 1; }
+
+/* ── 돌아보기 ───────────────────────────────────────────── */
+.ring-hero { display: flex; align-items: center; gap: 1.4rem; }
+.ring { --p: 0; width: 148px; height: 148px; border-radius: 50%; flex: none;
+        background: conic-gradient(var(--kb) calc(var(--p) * 1%), var(--ink-line) 0);
+        display: flex; align-items: center; justify-content: center; }
+.ring .in { width: 110px; height: 110px; border-radius: 50%; background: var(--ink);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; }
+.ring .v { font-size: 1.95rem; font-weight: 800; color: var(--ink-text);
+           letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+           line-height: 1.1; }
+.ring .k { font-size: 0.76rem; font-weight: 600; color: var(--ink-dim); }
+.ring-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.ring-side .row { display: flex; justify-content: space-between; align-items: baseline;
+                  gap: 0.6rem; border-bottom: 1px solid var(--ink-line);
+                  padding-bottom: 0.55rem; }
+.ring-side .row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ring-side .k { font-size: 0.86rem; font-weight: 600; color: var(--ink-soft);
+                white-space: nowrap; }
+.ring-side .v { font-size: 1.4rem; font-weight: 800; color: var(--ink-text);
+                font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+@media (max-width: 420px) {
+  .ring-hero { flex-direction: column; align-items: stretch; }
+  .ring { align-self: center; }
+}
+
+/* 위반 순위 막대 */
+.vbar { margin: 0 0 1.05rem; }
+.vbar:last-child { margin-bottom: 0; }
+.vbar .head { display: flex; align-items: baseline; justify-content: space-between;
+              gap: 1rem; margin: 0 0 0.45rem; }
+.vbar .lbl { font-size: 0.95rem; font-weight: 600; color: var(--body);
+             display: flex; align-items: baseline; min-width: 0; }
+.vbar .rank { min-width: 1.25rem; font-size: 0.88rem; font-weight: 800;
+              color: var(--faint); font-variant-numeric: tabular-nums; }
+.vbar .cnt { font-size: 1.05rem; font-weight: 800; color: var(--ink);
+             font-variant-numeric: tabular-nums; flex: none; }
+.vbar .track { height: 14px; background: var(--shelf); border-radius: 7px;
+               overflow: hidden; }
+.vbar .fill { height: 100%; border-radius: 7px; }
+
+/* 월별 준수율 */
+.trow { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.75rem;
+        font-variant-numeric: tabular-nums; }
+.trow:last-child { margin-bottom: 0; }
+.trow .m { width: 2.6rem; font-size: 0.9rem; font-weight: 700; color: var(--body);
+           flex: none; }
+.trow .track { flex: 1; height: 14px; background: var(--shelf); border-radius: 7px;
+               overflow: hidden; }
+.trow .fill { display: block; height: 100%; border-radius: 7px; background: var(--calm); }
+.trow .r { width: 3.6rem; text-align: right; font-size: 0.9rem; font-weight: 800;
+           color: var(--ink); flex: none; }
+.trow .n { width: 4.2rem; text-align: right; font-size: 0.78rem; color: var(--mute);
+           flex: none; }
+
+/* ── 하단 고지 ──────────────────────────────────────────── */
+.notice { color: var(--faint); font-size: 0.8rem; line-height: 1.7;
+          border-top: 1px solid var(--line); padding-top: 0.9rem;
+          margin: 1.6rem 0 0.5rem; }
